@@ -23,7 +23,29 @@ def buscar_serie(codigo, data_inicio, data_fim):
         })
 
     return lista_dados
-        
+
+URL_ULTIMOS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados/ultimos/{n}?formato=json"
+
+def coletar_ultimos(codigo, n):
+    url = URL_ULTIMOS.format(codigo = codigo, n = n)
+
+    try:
+        resposta = requests.get(url, timeout = 10)
+        resposta.raise_for_status()
+        dados = resposta.json()
+    except requests.exceptions.RequestException as e:
+        print(f"Erro ao buscar os {n} valores da série {codigo}: {e}")
+        return []
+
+    lista = []
+
+    for item in dados:
+        lista.append({            
+            "data": datetime.strptime(item["data"], "%d/%m/%Y"),
+            "valor": float(item["valor"].replace(",", "."))
+        })
+
+    return lista
 
     
 
