@@ -1,10 +1,10 @@
 import sqlite3
 
-def conectar(caminho="dados.db"):
+def conectar(caminho: str = "dados.db") -> sqlite3.Connection:
     conexao = sqlite3.connect(caminho)
     return conexao
 
-def criar_tabela(conexao):
+def criar_tabela(conexao: sqlite3.Connection) -> None:
     conexao.execute(
         """CREATE TABLE IF NOT EXISTS indicadores (
             codigo INTEGER,
@@ -15,7 +15,7 @@ def criar_tabela(conexao):
         )
     conexao.commit()
 
-def salvar_serie(conexao, codigo, dados):
+def salvar_serie(conexao: sqlite3.Connection, codigo: int, dados: list[dict]) -> None:
     for item in dados:
         conexao.execute(
             """INSERT OR IGNORE INTO indicadores (codigo, data, valor) VALUES (?, ?, ?)""", 
@@ -23,7 +23,7 @@ def salvar_serie(conexao, codigo, dados):
         )
     conexao.commit()
 
-def ler_serie(conexao, codigo):
+def ler_serie(conexao: sqlite3.Connection, codigo: int) -> list[tuple]:
     cursor = conexao.execute("SELECT data, valor FROM indicadores WHERE codigo = ? ORDER BY data", (codigo,))
     return cursor.fetchall()
     
